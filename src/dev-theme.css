@@ -1,0 +1,40 @@
+/* Dev only (imported by dev-tools.ts): the potok page's daisyUI themes
+   "system" and "dark" from potok-ide's assets/css/app.css. In potok the frame
+   loads the page's CSS and follows its data-theme, so none of this is built. */
+
+:root {
+  color-scheme: light;
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(95% 0 0);
+  --color-base-300: oklch(90% 0 0);
+  --color-base-content: oklch(20% 0 0);
+  --color-primary: oklch(49.307% 0.179 258.418);
+  --color-primary-content: oklch(100% 0 0);
+  --color-info: oklch(68.475% 0.094 217.284);
+  --color-success: oklch(46.949% 0.162 321.406);
+  --color-warning: oklch(71.236% 0.159 52.023);
+  --color-error: oklch(51% 0.2 27);
+  --color-error-content: oklch(100% 0 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-base-100: oklch(30.33% 0.016 252.42);
+    --color-base-200: oklch(25.26% 0.014 253.1);
+    --color-base-300: oklch(20.15% 0.012 254.09);
+    --color-base-content: oklch(97.807% 0.029 256.847);
+    --color-primary: oklch(82.433% 0.096 228.438);
+    --color-primary-content: oklch(24% 0.06 245);
+    --color-info: oklch(80% 0.1 232);
+    --color-success: oklch(80% 0.12 178);
+    --color-warning: oklch(83% 0.14 80);
+    --color-error: oklch(77% 0.14 22);
+    --color-error-content: oklch(22% 0.05 22);
+  }
+}
+
+html {
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+}
