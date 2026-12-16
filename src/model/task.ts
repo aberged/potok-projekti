@@ -17,7 +17,10 @@ export function latestByKey<T extends WithKey>(rows: Iterable<T>): Map<string, T
 
   for (const row of rows) {
     const known = latest.get(row.key);
-    if (!known || row.rev >= known.rev) latest.set(row.key, row);
+    // Two devices can write the same revision; Potok's row id says which came
+    // later. Without ids (a test, or an old value) the first one wins.
+    const newer = row.rev > (known?.rev ?? -1) || (row.rev === known?.rev && (row.id ?? -1) > (known?.id ?? -1));
+    if (!known || newer) latest.set(row.key, row);
   }
 
   return latest;
@@ -43,7 +46,7 @@ export function liveProjects(rows: Project[]): Project[] {
 export function liveComments(rows: Comment[], task?: string): Comment[] {
   return live(rows)
     .filter((row) => task === undefined || row.task === task)
-    .sort((a, b) => a.key.localeCompare(b.key));
+    .sort((a, b) => (a.at ?? '').localeCompare(b.at ?? '') || a.key.localeCompare(b.key));
 }
 
 export function taskProblem(task: { title: string }): 'requiredTitle' | null {

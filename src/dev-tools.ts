@@ -161,8 +161,8 @@ export function seedDev(): void {
   }
 
   rows.push(
-    row(COMMENTS, { v: 1, key: 'c.a1b2c', rev: 0, task: 't.a1b2c', text: 'Stovarište radi do petka, javi ako stigneš ranije.', author: 10, authorName: 'ana' }, who(10), shiftDay(now, -1)),
-    row(COMMENTS, { v: 1, key: 'c.b2c3d', rev: 0, task: 't.d4e5f', text: 'Slike imam na telefonu, poslaću uveče.', author: 3, authorName: 'dev-member' }, who(3), now),
+    row(COMMENTS, { v: 1, key: 'c.a1b2c', rev: 0, task: 't.a1b2c', text: 'Stovarište radi do petka, javi ako stigneš ranije.', author: 10, authorName: 'ana', at: `${shiftDay(now, -1)}T12:00:00Z` }, who(10), shiftDay(now, -1)),
+    row(COMMENTS, { v: 1, key: 'c.b2c3d', rev: 0, task: 't.d4e5f', text: 'Slike imam na telefonu, poslaću uveče.', author: 3, authorName: 'dev-member', at: `${now}T18:00:00Z` }, who(3), now),
   );
 
   const others = JSON.parse(localStorage.getItem(VALUES_KEY) || '[]');

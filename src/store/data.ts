@@ -22,7 +22,9 @@ async function listAll<T extends object>(collection: string): Promise<T[]> {
 
     // A collection row wraps the value in `data`; the app keeps the value.
     for (const row of reply.values) {
-      if (row.data !== null) rows.push(row.data);
+      // The row's id stays beside the value: among two writes of one revision,
+      // the newer row is the state.
+      if (row.data !== null) rows.push({ ...row.data, id: row.id });
     }
     offset += reply.values.length;
 

@@ -139,6 +139,7 @@ export async function addComment(taskKey: string, text: string): Promise<boolean
     text: body,
     author: here(),
     authorName: myName(),
+    at: new Date().toISOString(),
   };
   return write(COMMENTS, comment);
 }

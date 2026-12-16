@@ -37,9 +37,17 @@ describe('the state of a task', () => {
     expect(latest.get('t.aaaaa')?.title).toBe('treći');
   });
 
-  it('keeps the later value when two carry the same revision', () => {
+  it('keeps the newer row when two carry the same revision', () => {
+    const latest = latestByKey([
+      task({ rev: 2, title: 'stariji', id: 10 }),
+      task({ rev: 2, title: 'noviji', id: 11 }),
+    ]);
+    expect(latest.get('t.aaaaa')?.title).toBe('noviji');
+  });
+
+  it('keeps the first when neither row has an id', () => {
     const latest = latestByKey([task({ rev: 2, title: 'prvi' }), task({ rev: 2, title: 'drugi' })]);
-    expect(latest.get('t.aaaaa')?.title).toBe('drugi');
+    expect(latest.get('t.aaaaa')?.title).toBe('prvi');
   });
 
   it('leaves out a deleted task and sorts the rest', () => {

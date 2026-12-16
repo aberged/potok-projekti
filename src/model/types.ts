@@ -14,6 +14,8 @@ export type Task = {
   v: 1;
   key: string;
   rev: number;
+  /** Potok's row id, while read; not written back. */
+  id?: number;
   project: string | null;
   title: string;
   note: string;
@@ -38,6 +40,8 @@ export type Project = {
   v: 1;
   key: string;
   rev: number;
+  /** Potok's row id, while read; not written back. */
+  id?: number;
   name: string;
   note: string;
   lead: number | null;
@@ -52,11 +56,15 @@ export type Comment = {
   v: 1;
   key: string;
   rev: number;
+  /** Potok's row id, while read; not written back. */
+  id?: number;
   task: string;
   text: string;
   author: number | null;
   authorName: string | null;
+  /** ISO 8601: comments read in the order people wrote them. */
+  at: string;
   deleted?: boolean;
 };
 
-export type WithKey = { key: string; rev: number };
+export type WithKey = { key: string; rev: number; /** Potok's row id, while it is read: a newer row wins a revision tie. */ id?: number };
