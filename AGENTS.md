@@ -44,6 +44,7 @@ uvozi (samo tipovi), `data` je uvek JSON objekat. Uz njih:
 - **Rok je `YYYY-MM-DD`** i računa se u UTC ponoć (`src/model/format.ts`); nikad `Date` u podacima.
 - **Istorija je besplatna**: sve revizije ostaju kao vrednosti, a `src/model/history.ts` samo poredi dve susedne.
 - **Bez `confirm()`** u iframe-u: brisanje traži dva pritiska (`confirmDelete` u stanju).
+- **Adresa u iframe-u** je neprozirnog porekla (`about:srcdoc`), pa `history` ne prima URL; u Potoku adresu drži stranica kroz `linkPage` sa ekranom kao putanjom (`/list?p=…`), a aplikacija `history` piše samo kad stranica nema `linkPage` (`src/store/route.ts`).
 - **`?seed=` i `?viewer=`** su samo za dev (`src/dev-tools.ts`, `src/potok-dev.ts`).
 
 ## Konvencije

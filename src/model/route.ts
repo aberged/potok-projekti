@@ -1,5 +1,6 @@
 // The screen stands in the address, so a reload, a link and Back land on the
 // same place. `?page=`, `?p=` for a project, `?t=` for an open task.
+// In Potok the page keeps the screen as a path under `?page=`: `/list?p=…`.
 
 export type Screen = 'board' | 'list' | 'projects' | 'settings';
 
@@ -16,8 +17,7 @@ export type Route = {
 
 export const HOME: Route = { screen: 'board', project: null, task: null, mine: false, overdue: false, q: '' };
 
-export function parseRoute(search: string): Route {
-  const params = new URLSearchParams(search);
+function routeFromParams(params: URLSearchParams): Route {
   const page = params.get('page');
   const project = params.get('p');
   const task = params.get('t');
@@ -32,6 +32,27 @@ export function parseRoute(search: string): Route {
   };
 }
 
+/** Reads the page as Potok's page holds it: `/list?p=…`, or an older `page=list&…` value. */
+export function parseRoutePage(page: string | null): Route {
+  if (!page) return HOME;
+  if (!page.startsWith('/')) return parseRoute(`?${page}`);
+
+  const cut = page.indexOf('?');
+  const screen = page.slice(1, cut < 0 ? undefined : cut);
+  const query = cut < 0 ? '' : page.slice(cut + 1);
+
+  return {
+    ...routeFromParams(new URLSearchParams(query)),
+    screen: SCREENS.includes(screen as Screen) ? (screen as Screen) : HOME.screen,
+  };
+}
+
+export function parseRoute(search: string): Route {
+  const page = new URLSearchParams(search).get('page');
+  if (page && page.startsWith('/')) return parseRoutePage(page);
+  return routeFromParams(new URLSearchParams(search));
+}
+
 export function routeSearch(route: Route): string {
   const params = new URLSearchParams();
 
@@ -44,4 +65,18 @@ export function routeSearch(route: Route): string {
 
   const search = params.toString();
   return search === '' ? '' : `?${search}`;
+}
+
+/** The screen as Potok's page holds it: `/list?p=…`, or null for the start. */
+export function routePage(route: Route): string | null {
+  const search = routeSearch(route);
+  if (search === '') return null;
+
+  const params = new URLSearchParams(search);
+  const page = params.get('page');
+  const screen = SCREENS.includes(page as Screen) ? (page as Screen) : HOME.screen;
+  params.delete('page');
+  const rest = params.toString();
+
+  return `/${screen}${rest === '' ? '' : `?${rest}`}`;
 }

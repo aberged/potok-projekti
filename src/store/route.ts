@@ -2,34 +2,43 @@
 // tells the page (`linkPage`) and follows what the page says (Back, a link);
 // an older copy without those calls leaves the app working, just without them.
 
-import { HOME, parseRoute, routeSearch, type Route, type Screen } from '../model/route';
+import { parseRoute, parseRoutePage, routePage, routeSearch, type Route, type Screen } from '../model/route';
 import { liveTasks } from '../model/task';
 import { EMPTY_DRAFT, getState, setState } from './state';
 
-function tellPage(route: Route, push: boolean): void {
+// The page owns the screen's address when it has `linkPage`; the app's own
+// history is only for a page that runs it on its own.
+function tellPage(route: Route, push: boolean): boolean {
   const sdk = window.potok;
-  if (typeof sdk?.linkPage !== 'function') return;
-
-  const search = routeSearch(route);
-  const page = search === '' ? null : search.slice(1);
+  if (typeof sdk?.linkPage !== 'function') return false;
 
   try {
-    void sdk.linkPage(page, { push })?.catch(() => {});
+    void sdk.linkPage(routePage(route), { push })?.catch(() => {});
+    return true;
   } catch {
     // An older Potok: the address stays the app's own.
+    return false;
+  }
+}
+
+// In Potok's sandboxed frame the document has an opaque origin (`about:srcdoc`)
+// and the browser refuses every history write with a URL.
+function writeOwnAddress(search: string, push: boolean): void {
+  if (search === location.search || location.origin === 'null') return;
+
+  try {
+    history[push ? 'pushState' : 'replaceState']({}, '', `${location.pathname}${search}`);
+  } catch {
+    // A frame that may not write its address: there is only the page's `linkPage`.
   }
 }
 
 function write(route: Route, push: boolean): void {
   setState({ route });
 
-  const search = routeSearch(route);
-  if (search !== location.search) {
-    const method = push ? 'pushState' : 'replaceState';
-    history[method]({}, '', `${location.pathname}${search}`);
-  }
+  if (tellPage(route, push)) return;
 
-  tellPage(route, push);
+  writeOwnAddress(routeSearch(route), push);
 }
 
 export function navigate(patch: Partial<Route>, push = true): void {
@@ -71,14 +80,14 @@ export function startRouting(): void {
     void sdk
       .getLinkedPage()
       .then((reply) => {
-        if (reply.ok && reply.page) setState({ route: parseRoute(`?${reply.page}`) });
+        if (reply.ok && reply.page) setState({ route: parseRoutePage(reply.page) });
       })
       .catch(() => {});
   }
 
   if (typeof sdk?.onLinkedPageChange === 'function') {
     sdk.onLinkedPageChange((change) => {
-      setState({ route: change.page ? parseRoute(`?${change.page}`) : HOME });
+      setState({ route: parseRoutePage(change.page) });
     });
   }
 }

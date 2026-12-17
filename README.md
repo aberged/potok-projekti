@@ -35,7 +35,7 @@ Kao vrsta grupe u potok-ide-u, build ide u `priv/apps/projekti.html` po skillu
 - **Projekti.** Napredak po projektu (završeni od ukupno), rok i voditelj; arhiviranje.
 - **Podešavanja** (samo urednici). Naziv table, kolone (ime, boja, koja je „gotovo“), uključene funkcije, i uloge koje pišu i čitaju.
 - **Uživo.** Nove vrednosti stižu kroz `onValues`; `joinLive`/`onPresence` pokazuju koliko je ljudi u aplikaciji.
-- **Adresa.** `?page=board|list|projects|settings`, `?p=<projekat>`, `?t=<zadatak>`, `?mine=1`, `?late=1`, `?q=`. U Potoku se ekran prenosi kroz `linkPage` kad ga stranica poznaje.
+- **Adresa.** U Potoku ekran putuje kroz `linkPage` kao `?page=/list?p=…` (putanja, pa kopiran link otvara isto mesto). Bez Potoka aplikacija sama piše `?page=board|list|projects|settings`, `?p=<projekat>`, `?t=<zadatak>`, `?mine=1`, `?late=1`, `?q=`.
 
 ## Podaci
 
