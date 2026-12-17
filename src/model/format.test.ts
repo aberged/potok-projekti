@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, formatDay, gap, isDay, shiftDay, today } from './format';
+import { daysBetween, dueMoment, formatDay, gap, isDay, shiftDay, today } from './format';
 
 describe('days', () => {
   it('takes the day of the viewer, not of UTC', () => {
@@ -39,5 +39,24 @@ describe('days', () => {
     expect(gap('2026-12-10', '2026-12-16')).toBe(-6);
     expect(gap(null, '2026-12-16')).toBeNull();
     expect(gap('2026-12-16', 'nije dan')).toBeNull();
+  });
+
+  it('turns a day into a moment at nine in the viewer’s zone', () => {
+    const moment = dueMoment('2026-12-18');
+    expect(moment?.endsWith('Z')).toBe(true);
+
+    const at = new Date(moment!);
+    expect(at.getFullYear()).toBe(2026);
+    expect(at.getMonth()).toBe(11);
+    expect(at.getDate()).toBe(18);
+    expect(at.getHours()).toBe(9);
+    expect(at.getMinutes()).toBe(0);
+    expect(at.getSeconds()).toBe(0);
+  });
+
+  it('gives no moment for what is not a day or an hour', () => {
+    expect(dueMoment('nije dan')).toBeNull();
+    expect(dueMoment('2026-12-18', 24)).toBeNull();
+    expect(dueMoment('2026-12-18', 9.5)).toBeNull();
   });
 });

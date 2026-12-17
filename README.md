@@ -98,6 +98,7 @@ najnoviju“ nudi novi fingerprint iz `builds.json`.
 - 30 upisa zaredom u 10 s; svaka promena je jedan upis.
 - `match` je tačno poklapanje, pa se po datumu i tekstu filtrira u aplikaciji.
 - Iframe nema `allow-same-origin`: nema spoljnih slika ni fontova, sve je inline.
+- `saveEvent` prima ISO trenutak sa offsetom (`toISOString()`); naivni `YYYY-MM-DDTHH:MM:SS` prolazi samo kroz dev mock, a Potok ga odbija (`missing_offset`).
 - `confirm()` se ne koristi; brisanje traži dva pritiska.
 
 ## Licenca

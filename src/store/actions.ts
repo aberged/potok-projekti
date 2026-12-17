@@ -5,7 +5,7 @@
 import type { PotokConfig, PotokError, PotokEventAttrs } from '../potok';
 import { COMMENTS, PROJECTS, TASKS, nextOrder, settingsFrom, toConfigData, type Settings } from '../model/config';
 import { newId, newKey } from '../model/ids';
-import { isDay } from '../model/format';
+import { dueMoment, isDay } from '../model/format';
 import { MAX_CHECK_ITEM, MAX_NOTE, MAX_TITLE, cleanTask } from '../model/task';
 import type { Comment, Priority, Project, Task } from '../model/types';
 import { refreshSoon } from './data';
@@ -202,21 +202,32 @@ export async function saveSettings(settings: Settings): Promise<boolean> {
 
 /** The task's due date in the group's calendar, with a reminder the day before. */
 export async function addToCalendar(task: Task): Promise<boolean> {
-  if (!task.due) {
+  const startsAt = task.due ? dueMoment(task.due) : null;
+  if (!startsAt) {
     toast(word('calendarNeedsDue'), 'error');
     return false;
   }
 
+  const sdk = window.potok;
+  if (typeof sdk?.saveEvent !== 'function') {
+    toast(word('calendarFailed'), 'error');
+    return false;
+  }
+
+  // A due date is a deadline: it ends when it starts. Potok reads the moment
+  // with `DateTime.from_iso8601`, so it must carry an offset (`Z` from here).
   const event: PotokEventAttrs = {
     title: task.title.slice(0, 120),
-    startsAt: `${task.due}T09:00:00`,
+    startsAt,
+    endsAt: startsAt,
     description: task.note ? task.note.slice(0, 500) : null,
     reminders: [1440],
   };
 
-  const reply = await window.potok.saveEvent(`zadatak:${task.key}`, event);
-  if (!reply.ok) {
-    toast(word('calendarFailed'), 'error');
+  const reply = await sdk.saveEvent(`zadatak:${task.key}`, event).catch(() => null);
+  if (!reply || !reply.ok) {
+    const known = reply && (reply.error === 'not_a_member' || reply.error === 'forbidden' || reply.error === 'rate_limited');
+    toast(known ? said(reply.error) : word('calendarFailed'), 'error');
     return false;
   }
 

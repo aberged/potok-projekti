@@ -44,3 +44,16 @@ export function formatDay(day: string, lang: Lang): string {
 export function gap(day: string | null, now: string): number | null {
   return isDay(day) && isDay(now) ? daysBetween(now, day) : null;
 }
+
+/**
+ * The day at `hour` in the viewer's zone, as an ISO 8601 moment Potok reads
+ * (`saveEvent` refuses one without an offset).
+ */
+export function dueMoment(day: string, hour = 9): string | null {
+  if (!isDay(day) || !Number.isInteger(hour) || hour < 0 || hour > 23) return null;
+
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  const moment = new Date(year, month - 1, date, hour, 0, 0, 0);
+
+  return Number.isNaN(moment.getTime()) ? null : moment.toISOString();
+}

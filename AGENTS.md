@@ -42,6 +42,7 @@ uvozi (samo tipovi), `data` je uvek JSON objekat. Uz njih:
 - **Kolone su podaci.** Imena i boje kolona upisuje urednik i posle se ne prevode; `done` kolona je ona u koju task vredi kao završen.
 - **`read` po ulogama** znači da neko vidi samo svoje vrednosti; tada `limitedRead` stoji na tabli.
 - **Rok je `YYYY-MM-DD`** i računa se u UTC ponoć (`src/model/format.ts`); nikad `Date` u podacima.
+- **Kalendar traži trenutak sa zonom**: `saveEvent` prima ISO 8601 sa offsetom (`dueMoment` → `toISOString()`); `YYYY-MM-DDTHH:MM:SS` bez zone prolazi dev mock, ali ga Potok odbija (`missing_offset`).
 - **Istorija je besplatna**: sve revizije ostaju kao vrednosti, a `src/model/history.ts` samo poredi dve susedne.
 - **Bez `confirm()`** u iframe-u: brisanje traži dva pritiska (`confirmDelete` u stanju).
 - **Adresa u iframe-u** je neprozirnog porekla (`about:srcdoc`), pa `history` ne prima URL; u Potoku adresu drži stranica kroz `linkPage` sa ekranom kao putanjom (`/list?p=…`), a aplikacija `history` piše samo kad stranica nema `linkPage` (`src/store/route.ts`).
